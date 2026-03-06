@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>styled-components — Study Guide</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600&family=Syne:wght@400;600;700;800&display=swap"
+      rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <div class="hero">
+      <div class="hero-label">💅 Interactive Study Guide</div>
+      <h1>Mastering <span>styled-components</span></h1>
+      <p class="hero-sub">
+        A hands-on study guide covering every core concept from the official
+        docs — with examples, patterns, and a quiz to test your knowledge.
+      </p>
+      <div class="tag-row">
+        <span class="tag">styled.element</span>
+        <span class="tag">props interpolation</span>
+        <span class="tag">extending styles</span>
+        <span class="tag">.attrs()</span>
+        <span class="tag">keyframes</span>
+        <span class="tag">as prop</span>
+        <span class="tag">nesting &amp; &amp;&amp;</span>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button class="nav-btn active" data-tab="basics">1. Basics</button>
+      <button class="nav-btn" data-tab="props">2. Props</button>
+      <button class="nav-btn" data-tab="extending">3. Extending</button>
+      <button class="nav-btn" data-tab="attrs">4. Attrs</button>
+      <button class="nav-btn" data-tab="nesting">5. Nesting</button>
+      <button class="nav-btn" data-tab="animations">6. Animations</button>
+      <button class="nav-btn" data-tab="patterns">7. Patterns</button>
+      <button class="nav-btn" data-tab="quiz">8. Quiz</button>
+      <button class="nav-btn" data-tab="cheatsheet">Cheatsheet</button>
+    </nav>
+
+    <div class="container">
+      <!-- ══ SECTION: BASICS ══ -->
+      <div class="section active" id="tab-basics">
+        <h2 class="section-heading">Getting Started</h2>
+        <p class="section-desc">
+          styled-components lets you write actual CSS inside JavaScript, tied
+          directly to React components. No class names, no mapping — just
+          components and styles as one unit.
+        </p>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-num">1</div>
+            <div class="card-title">Installation</div>
+            <span class="card-badge badge-concept">Setup</span>
+          </div>
+          <div class="card-body">
+            <p class="prose">
+              Install via npm or yarn. The optional Babel plugin adds better
+              class names and SSR support.
+            </p>
+            <pre><span class="cmt"># npm</span>
+<span class="fn">npm install</span> <span class="str">styled-components</span>
+
+<span class="cmt"># yarn</span>
+<span class="fn">yarn add</span> <span class="str">styled-components</span>
+
+<span class="cmt"># Recommended: lock the version in package.json</span>
+<span class="str">"resolutions"</span><span class="op">:</span> <span class="op">{</span> <span class="str">"styled-components"</span><span class="op">:</span> <span class="str">"^6"</span> <span class="op">}</span></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-num">2</div>
+            <div class="card-title">Creating your first styled component</div>
+            <span class="card-badge badge-concept">Core</span>
+          </div>
+          <div class="card-body">
+            <p class="prose">
+              Use <strong>tagged template literals</strong>:
+              <code style="font-family: monospace; color: var(--pink-light)"
+                >styled.element`css`</code
+              >. The result is a real React component with those styles baked
+              in.
+            </p>
+            <pre><span class="kw">import</span> <span class="var">styled</span> <span class="kw">from</span> <span class="str">'styled-components'</span><span class="op">;</span>
+
+<span class="cmt">// styled.h1 creates a component that renders &lt;h1&gt;</span>
+<span class="kw">const</span> <span class="var">Title</span> <span class="op">=</span> <span class="fn">styled</span><span class="op">.</span><span class="tag-name">h1</span><span class="tpl">`
+  font-size: 1.5em;
+  text-align: center;
+  color: #BF4F74;
+`</span><span class="op">;</span>
+
+<span class="kw">const</span> <span class="var">Wrapper</span> <span class="op">=</span> <span class="fn">styled</span><span class="op">.</span><span class="tag-name">section</span><span class="tpl">`
+  padding: 4em;
+  background: papayawhip;
+`</span><span class="op">;</span>
+
+<span class="cmt">// Use them like any React component!</span>
+<span class="kw">function</span> <span class="fn">App</span><span class="op">() {</span>
+  <span class="kw">return</span> <span class="op">(</span>
+    <span class="op">&lt;</span><span class="tag-name">Wrapper</span><span class="op">&gt;</span>
+      <span class="op">&lt;</span><span class="tag-name">Title</span><span class="op">&gt;</span>Hello World!<span class="op">&lt;/</span><span class="tag-name">Title</span><span class="op">&gt;</span>
+    <span class="op">&lt;/</span><span class="tag-name">Wrapper</span><span class="op">&gt;</span>
+  <span class="op">);</span>
+<span class="op">}</span></pre>
+            <div class="callout callout-info">
+              <span class="callout-icon">💡</span>
+              <span
+                >styled-components generates unique class names automatically —
+                no collisions, no duplication.</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-num">3</div>
+            <div class="card-title">Styling any component</div>
+            <span class="card-badge badge-concept">Core</span>
+          </div>
+          <div class="card-body">
+            <p class="prose">
+              The
+              <code style="font-family: monospace; color: var(--pink-light)"
+                >styled()</code
+              >
+              factory works on <strong>any component</strong> — including
+              third-party ones — as long as it forwards the
+              <code style="font-family: monospace; color: var(--pink-light)"
+                >className</code
+              >
+              prop to a DOM element.
+            </p>
+            <pre><span class="cmt">// Your custom component must accept className</span>
+<span class="kw">const</span> <span class="fn">Link</span> <span class="op">=</span> <span class="op">({</span> <span class="var">className</span><span class="op">,</span> <span class="var">children</span> <span class="op">}) =&gt;</span> <span class="op">(</span>
+  <span class="op">&lt;</span><span class="tag-name">a</span> <span class="prop">className</span><span class="op">={</span><span class="var">className</span><span class="op">}&gt;</span><span class="op">{</span><span class="var">children</span><span class="op">}&lt;/</span><span class="tag-name">a</span><span class="op">&gt;</span>
+<span class="op">);</span>
+
+<span class="kw">const</span> <span class="var">StyledLink</span> <span class="op">=</span> <span class="fn">styled</span><span class="op">(</span><span class="var">Link</span><span class="op">)</span><span class="tpl">`
+  color: #BF4F74;
+  font-weight: bold;
+`</span><span class="op">;</span></pre>
+            <div class="callout callout-info">
+              <span class="callout-icon">🔑</span>
+              <span
+                >The key requirement: the component must accept and apply a
+                <strong>className</strong> prop. Without it, your styles won't
+                attach.</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SECTION: PROPS ══ -->
+      <div class="section" id="tab-props">
+        <h2 class="section-heading">Adapting with Props</h2>
+        <p class="section-desc">
+          One of styled-components' superpowers — dynamically change CSS based
+          on props passed to your component. No conditional className juggling
+          required.
+        </p>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-num">1</div>
+            <div class="card-title">Interpolation functions</div>
+            <span class="card-badge badge-concept">Core</span>
+          </div>
+          <div class="card-body">
+            <p class="prose">
+              Insert a <strong>function</strong> inside the template literal. It
+              receives all props and returns a CSS value. Use the
+              <code style="font-family: monospace; color: var(--pink-light)"
+                >$</code
+              >
+              prefix to mark "transient" props — they won't be forwarded to the
+              DOM.
+            </p>
+            <pre><span class="kw">const</span> <span class="var">Button</span> <span class="op">=</span> <span class="fn">styled</span><span class="op">.</span><span class="tag-name">button</span><span class="tpl">`
+  background: </span><span class="op">${</span><span class="var">props</span> <span class="op">=&gt;</span> <span class="var">props</span><span class="op">.</span><span class="prop">$primary</span> <span class="op">?</span> <span class="str">'#BF4F74'</span> <span class="op">:</span> <span class="str">'white'</span><span class="op">}</span><span class="tpl">;
+  color: </span><span class="op">${</span><span class="var">props</span> <span class="op">=&gt;</span> <span class="var">props</span><span class="op">.</span><span class="prop">$primary</span> <span class="op">?</span> <span class="str">'white'</span> <span class="op">:</span> <span class="str">'#BF4F74'</span><span class="op">}</span><span class="tpl">;
+  border: 2px solid #BF4F74;
+  padding: 0.25em 1em;
+  border-radius: 3px;
+`</span><span class="op">;</span>
+
+<span class="cmt">// $primary won't leak to the DOM — it's "transient"</span>
+<span class="op">&lt;</span><span class="tag-name">Button</span><span class="op">&gt;</span>Normal<span class="op">&lt;/</span><span class="tag-name">Button</span><span class="op">&gt;</span>
+<span class="op">&lt;</span><span class="tag-name">Button</span> <span class="prop">$primary</span><span class="op">&gt;</span>Primary<span class="op">&lt;/</span><span class="tag-name">Button</span><span class="op">&gt;</span></pre>
+            <div class="callout callout-warn">
+              <span class="callout-icon">⚠️</span>
+              <span
+                >Always prefix custom props with <strong>$</strong> (transient
+                props) to prevent them from being passed down to the underlying
+                DOM element and causing React warnings.</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-num">2</div>
+            <div class="card-title">Passed props to DOM</div>
+            <span class="card-badge badge-tip">Note</span>
+          </div>
+          <div class="card-body">
+            <p class="prose">
+              styled-components is smart: it automatically passes valid HTML
+              attributes to the DOM and filters out custom props (especially if
+              they start with
+              <code style="font-family: monospace; color: var(--pink-light)"
+                >$</code
+              >).
+            </p>
+            <pre><span class="kw">const</span> <span class="var">Input</span> <span class="op">=</span> <span class="fn">styled</span><span class="op">.</span><span class="tag-name">input</span><span class="tpl">`
+  color: </span><span class="op">${</span><span class="var">props</span> <span class="op">=&gt;</span> <span class="var">props</span><span class="op">.</span><span class="prop">$inputColor</span> <span class="op">||</span> <span class="str">'#BF4F74'</span><span class="op">}</span><span class="tpl">;
+  background: papayawhip;
+  padding: 0.5em;
+`</span><span class="op">;</span>
+
+<span class="cmt">// type="text" → passed to DOM ✅
+// $inputColor  → NOT passed to DOM ✅</span>
+<span class="op">&lt;</span><span class="tag-name">Input</span> <span class="prop">type</span><span class="op">=</span><span class="str">"text"</span> <span class="prop">$inputColor</span><span class="op">=</span><span class="str">"rebeccapurple"</span> <span class="op">/&gt;</span></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SECTION: EXTENDING ══ -->
+      <div class="section" id="tab-extending">
+        <h2 class="section-heading">Extending & Polymorphism</h2>
+        <p class="section-desc">
+          Build component hierarchies by inheriting and overriding styles. Use
+          the
+          <code style="font-family: monospace; color: var(--pink-light)"
+            >as</code
+          >
+          prop to change the rendered element without losing styles.
+        </p>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-num">1</div>
+            <div class="card-title">Extending with styled()</div>
+            <span class="card-badge badge-pattern">Pattern</span>
+          </div>
+          <div class="card-body">
+            <p class="prose">
+              Wrap any styled component in
+              <code style="font-family: monospace; color: var(--pink-light)"
+                >styled()</code
+              >
+              to inherit its styles and add overrides. The new component keeps
+              all original styles plus the new ones.
+            </p>
+            <pre><span class="kw">const</span> <span class="var">Button</span> <span class="op">=</span> <span class="fn">styled</span><span class="op">.</span><span class="tag-name">button</span><span class="tpl">`
+  color: #BF4F74;
+  border: 2px solid #BF4F74;
+  padding: 0.25em 1em;
+  border-radius: 3px;
+`</span><span class="op">;</span>
+
+<span class="cmt">// Inherits Button's styles, overrides only what changes</span>
+<span class="kw">const</span> <span class="var">TomatoButton</span> <span class="op">=</span> <span class="fn">styled</span><span class="op">(</span><span class="var">Button</span><span class="op">)</span><span class="tpl">`
+  color: tomato;
+  border-color: tomato;
+`</span><span class="op">;</span></pre>
+            <div class="callout callout-good">
+              <span class="callout-icon">✅</span>
+              <span
+                >This is like CSS class inheritance — great for design systems
+                with base + variant components.</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-num">2</div>
+            <div class="card-title">The "as" polymorphic prop</div>
+            <span class="card-badge badge-pattern">Pattern</span>
+          </div>
+          <div class="card-body">
+            <p class="prose">
+              Need a button's styles on an anchor link? Use
+              <code style="font-family: monospace; color: var(--pink-light)"
+                >as</code
+              >
+              to swap the rendered element while keeping all the CSS. Works with
+              HTML tags <em>and</em> custom components.
+            </p>
+            <pre><span class="kw">const</span> <span class="var">Button</span> <span class="op">=</span> <span class="fn">styled</span><span class="op">.</span><span class="tag-name">button</span><span class="tpl">`
+  display: inline-block;
+  color: #BF4F74;
+  border: 2px solid #BF4F74;
+  padding: 0.25em 1em;
+  border-radius: 3px;
+`</span><span class="op">;</span>
+
+<span class="cmt">// Renders as &lt;a&gt; but with Button's styles</span>
+<span class="op">&lt;</span><span class="tag-name">Button</span> <span class="prop">as</span><span class="op">=</span><span class="str">"a"</span> <span class="prop">href</span><span class="op">=</span><span class="str">"#"</span><span class="op">&gt;</span>Link with Button styles<span class="op">&lt;/</span><span class="tag-name">Button</span><span class="op">&gt;</span>
+
+<span class="cmt">// Or swap to a custom component</span>
+<span class="kw">const</span> <span class="var">ReversedButton</span> <span class="op">=</span> <span class="var">props</span> <span class="op">=&gt;</span>
+  <span class="op">&lt;</span><span class="tag-name">Button</span> <span class="op">{...</span><span class="var">props</span><span class="op">}</span> <span class="prop">children</span><span class="op">={</span><span class="var">props</span><span class="op">.</span><span class="prop">children</span><span class="op">.</span><span class="fn">split</span><span class="op">(</span><span class="str">''</span><span class="op">).</span><span class="fn">reverse</span><span class="op">()}</span> <span class="op">/&gt;</span><span class="op">;</span>
+
+<span class="op">&lt;</span><span class="tag-name">Button</span> <span class="prop">as</span><span class="op">={</span><span class="var">ReversedButton</span><span class="op">}&gt;</span>Custom<span class="op">&lt;/</span><span class="tag-name">Button</span><span class="op">&gt;</span></pre>
+            <div class="callout callout-info">
+              <span class="callout-icon">💡</span>
+              <span
+                >Common use case: navigation bars where links and buttons share
+                the same visual style but different HTML semantics.</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SECTION: ATTRS ══ -->
+      <div class="section" id="tab-attrs">
+        <h2 class="section-heading">The .attrs() Constructor</h2>
+        <p class="section-desc">
+          Attach default props or HTML attributes directly to a styled component
+          — no wrapper needed. Supports both static values and dynamic
+          functions.
+        </p>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-num">1</div>
+            <div class="card-title">Static and dynamic attrs</div>
+            <span class="card-badge badge-concept">Core</span>
+          </div>
+          <div class="card-body">
+            <p class="prose">
+              Chain
+              <code style="font-family: monospace; color: var(--pink-light)"
+                >.attrs()</code
+              >
+              before the template literal. Pass an object (static) or a function
+              (dynamic, receives current props).
+            </p>
+            <pre><span class="kw">const</span> <span class="var">Input</span> <span class="op">=</span> <span class="fn">styled</span><span class="op">.</span><span class="tag-name">input</span><span class="op">.</span><span class="fn">attrs</span><span class="op">(</span><span class="var">props</span> <span class="op">=&gt;</span> <span class="op">({</span>
+  <span class="cmt">// static attr — always text</span>
+  <span class="prop">type</span><span class="op">:</span> <span class="str">"text"</span><span class="op">,</span>
+  <span class="cmt">// dynamic attr — fallback to 1em</span>
+  <span class="prop">$size</span><span class="op">:</span> <span class="var">props</span><span class="op">.</span><span class="prop">$size</span> <span class="op">||</span> <span class="str">"1em"</span><span class="op">,</span>
+<span class="op">}))</span><span class="tpl">`
+  border: 2px solid #BF4F74;
+  margin: </span><span class="op">${</span><span class="var">props</span> <span class="op">=&gt;</span> <span class="var">props</span><span class="op">.</span><span class="prop">$size</span><span class="op">}</span><span class="tpl">;
+  padding: </span><span class="op">${</span><span class="var">props</span> <span class="op">=&gt;</span> <span class="var">props</span><span class="op">.</span><span class="prop">$size</span><span class="op">}</span><span class="tpl">;
+`</span><span class="op">;</span>
+
+<span class="op">&lt;</span><span class="tag-name">Input</span> <span class="prop">placeholder</span><span class="op">=</span><span class="str">"small"</span> <span class="op">/&gt;</span>
+<span class="op">&lt;</span><span class="tag-name">Input</span> <span class="prop">placeholder</span><span class="op">=</span><span class="str">"big"</span> <span class="prop">$size</span><span class="op">=</span><span class="str">"2em"</span> <span class="op">/&gt;</span></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-num">2</div>
+            <div class="card-title">Overriding .attrs() in subcomponents</div>
+            <span class="card-badge badge-pattern">Pattern</span>
+          </div>
+          <div class="card-body">
+            <p class="prose">
+              When extending a component that has
+              <code style="font-family: monospace; color: var(--pink-light)"
+                >.attrs()</code
+              >, the <strong>outermost</strong> component's attrs win. This
+              enables clean overrides, like changing input type.
+            </p>
+            <pre><span class="kw">const</span> <span class="var">Input</span> <span class="op">=</span> <span class="fn">styled</span><span class="op">.</span><span class="tag-name">input</span><span class="op">.</span><span class="fn">attrs</span><span class="op">({</span> <span class="prop">type</span><span class="op">:</span> <span class="str">'text'</span> <span class="op">})</span><span class="tpl">`
+  border: 2px solid #BF4F74;
+`</span><span class="op">;</span>
+
+<span class="cmt">// PasswordInput.attrs overrides type to 'password'</span>
+<span class="kw">const</span> <span class="var">PasswordInput</span> <span class="op">=</span> <span class="fn">styled</span><span class="op">(</span><span class="var">Input</span><span class="op">).</span><span class="fn">attrs</span><span class="op">({</span>
+  <span class="prop">type</span><span class="op">:</span> <span class="str">'password'</span><span class="op">,</span>
+<span class="op">})</span><span class="tpl">`
+  border-color: aqua;
+`</span><span class="op">;</span></pre>
+            <div class="callout callout-info">
+              <span class="callout-icon">🔑</span>
+              <span
+                >Think of it like CSS cascade — the <em>last</em> declaration
+                wins. Outer .attrs() override inner ones.</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SECTION: NESTING ══ -->
+      <div class="section" id="tab-nesting">
+        <h2 class="section-heading">
+          Nesting, Pseudo-selectors &amp; the &amp; Selector
+        </h2>
+        <p class="section-desc">
+          styled-components uses
+          <a href="https://stylis.js.org" style="color: var(--pink-light)"
+            >stylis</a
+          >
+          for preprocessing, enabling SCSS-like nesting and powerful selector
+          patterns.
+        </p>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-num">1</div>
+            <div class="card-title">Single &amp; — all instances</div>
+            <span class="card-badge badge-concept">Core</span>
+          </div>
+          <div class="card-body">
+            <p class="prose">
+              <code style="font-family: monospace; color: var(--pink-light)"
+                >&amp;</code
+              >
+              refers to all instances of the component. Use it for
+              pseudo-classes, sibling selectors, and context-based overrides.
+            </p>
+            <pre><span class="kw">const</span> <span class="var">Thing</span> <span class="op">=</span> <span class="fn">styled</span><span class="op">.</span><span class="tag-name">div</span><span class="tpl">`
+  color: blue;
+
+  &:hover { color: red; }         </span><span class="cmt">/* hover state */</span><span class="tpl">
+  & ~ & { background: tomato; }   </span><span class="cmt">/* sibling Thing */</span><span class="tpl">
+  & + & { background: lime; }     </span><span class="cmt">/* adjacent Thing */</span><span class="tpl">
+  &.special { background: gold; } </span><span class="cmt">/* Thing.special class */</span><span class="tpl">
+  .parent & { border: 1px solid; }</span><span class="cmt">/* Thing inside .parent */</span><span class="tpl">
+
+  .child-class {                  </span><span class="cmt">/* child with .child-class */</span><span class="tpl">
+    display: block;
+  }
+`</span><span class="op">;</span></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-num">2</div>
+            <div class="card-title">Double &amp;&amp; — specificity boost</div>
+            <span class="card-badge badge-tip">Advanced</span>
+          </div>
+          <div class="card-body">
+            <p class="prose">
+              <code style="font-family: monospace; color: var(--pink-light)"
+                >&amp;&amp;</code
+              >
+              targets <strong>one specific instance</strong> or boosts CSS
+              specificity to override conflicting global styles.
+            </p>
+            <pre><span class="cmt">// Specificity boost — wins over div.Thing global rule</span>
+<span class="kw">const</span> <span class="var">Thing</span> <span class="op">=</span> <span class="fn">styled</span><span class="op">.</span><span class="tag-name">div</span><span class="tpl">`
+  && { color: blue; }
+`</span><span class="op">;</span>
+
+<span class="cmt">// Conditional per-instance styling</span>
+<span class="kw">const</span> <span class="var">LabelText</span> <span class="op">=</span> <span class="fn">styled</span><span class="op">.</span><span class="tag-name">span</span><span class="tpl">`
+  </span><span class="op">${</span><span class="var">props</span> <span class="op">=&gt;</span> <span class="var">props</span><span class="op">.</span><span class="prop">$dark</span> <span class="op">?</span> <span class="fn">css</span><span class="tpl">`
+    background: black; color: white;
+    </span><span class="op">${</span><span class="var">Input</span><span class="op">}:checked + && { color: blue; }</span><span class="tpl">
+  `</span> <span class="op">:</span> <span class="fn">css</span><span class="tpl">`
+    background: white; color: black;
+    </span><span class="op">${</span><span class="var">Input</span><span class="op">}:checked + && { color: red; }</span><span class="tpl">
+  `</span><span class="op">}</span><span class="tpl">
+`</span><span class="op">;</span></pre>
+            <div class="callout callout-warn">
+              <span class="callout-icon">⚠️</span>
+              <span
+                >When using
+                <code style="font-family: monospace">&&</code> inside
+                interpolations, make sure to wrap the containing CSS in the
+                <code style="font-family: monospace">css</code> helper from
+                styled-components.</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SECTION: ANIMATIONS ══ -->
+      <div class="section" id="tab-animations">
+        <h2 class="section-heading">Animations with keyframes</h2>
+        <p class="section-desc">
+          CSS
+          <code style="font-family: monospace; color: var(--pink-light)"
+            >@keyframes</code
+          >
+          aren't component-scoped — but styled-components provides the
+          <code style="font-family: monospace; color: var(--pink-light)"
+            >keyframes</code
+          >
+          helper to generate uniquely-named, collision-free animations.
+        </p>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-num">1</div>
+            <div class="card-title">The keyframes helper</div>
+            <span class="card-badge badge-concept">Core</span>
+          </div>
+          <div class="card-body">
+            <pre><span class="kw">import</span> <span class="var">styled</span><span class="op">,</span> <span class="op">{</span> <span class="var">keyframes</span> <span class="op">}</span> <span class="kw">from</span> <span class="str">'styled-components'</span><span class="op">;</span>
+
+<span class="cmt">// Step 1: Define the animation</span>
+<span class="kw">const</span> <span class="var">rotate</span> <span class="op">=</span> <span class="fn">keyframes</span><span class="tpl">`
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+`</span><span class="op">;</span>
+
+<span class="cmt">// Step 2: Use it in a styled component</span>
+<span class="kw">const</span> <span class="var">Spinner</span> <span class="op">=</span> <span class="fn">styled</span><span class="op">.</span><span class="tag-name">div</span><span class="tpl">`
+  display: inline-block;
+  animation: </span><span class="op">${</span><span class="var">rotate</span><span class="op">}</span><span class="tpl"> 2s linear infinite;
+  padding: 2rem 1rem;
+  font-size: 1.2rem;
+`</span><span class="op">;</span>
+
+<span class="op">&lt;</span><span class="tag-name">Spinner</span><span class="op">&gt;</span>💅<span class="op">&lt;/</span><span class="tag-name">Spinner</span><span class="op">&gt;</span></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-num">2</div>
+            <div class="card-title">Using keyframes in shared styles</div>
+            <span class="card-badge badge-warning">Important</span>
+          </div>
+          <div class="card-body">
+            <p class="prose">
+              Keyframes are <strong>lazily injected</strong> (for code
+              splitting). If you use a keyframe in a shared style fragment, you
+              <em>must</em> use the
+              <code style="font-family: monospace; color: var(--pink-light)"
+                >css</code
+              >
+              helper — otherwise it throws.
+            </p>
+            <div class="compare">
+              <div class="compare-col">
+                <div class="compare-label bad">❌ Wrong</div>
+                <pre
+                  style="
+                    font-size: 12px;
+                  "><span class="kw">const</span> <span class="var">styles</span> <span class="op">=</span> <span class="tpl">`
+  animation: </span><span class="op">${</span><span class="var">rotate</span><span class="op">}</span><span class="tpl"> 2s;
+`</span></pre>
+              </div>
+              <div class="compare-col">
+                <div class="compare-label good">✅ Correct</div>
+                <pre
+                  style="
+                    font-size: 12px;
+                  "><span class="kw">const</span> <span class="var">styles</span> <span class="op">=</span> <span class="fn">css</span><span class="tpl">`
+  animation: </span><span class="op">${</span><span class="var">rotate</span><span class="op">}</span><span class="tpl"> 2s;
+`</span></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SECTION: PATTERNS ══ -->
+      <div class="section" id="tab-patterns">
+        <h2 class="section-heading">Best Practices &amp; Patterns</h2>
+        <p class="section-desc">
+          These patterns come directly from the styled-components docs and the
+          broader community. Follow them to keep your code fast and
+          maintainable.
+        </p>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-num">1</div>
+            <div class="card-title">
+              Never define styled components inside render
+            </div>
+            <span class="card-badge badge-warning">Critical</span>
+          </div>
+          <div class="card-body">
+            <p class="prose">
+              If you define a styled component <em>inside</em> a
+              render/component function, it gets recreated on every render —
+              breaking caching and destroying performance.
+            </p>
+            <div class="compare">
+              <div class="compare-col">
+                <div class="compare-label bad">❌ Never do this</div>
+                <pre
+                  style="
+                    font-size: 12px;
+                  "><span class="kw">const</span> <span class="var">Wrapper</span> <span class="op">=</span> <span class="op">({</span> <span class="var">msg</span> <span class="op">}) =&gt;</span> <span class="op">{</span>
+  <span class="cmt">// 🔥 recreated every render!</span>
+  <span class="kw">const</span> <span class="var">Box</span> <span class="op">=</span> <span class="fn">styled</span><span class="op">.</span><span class="tag-name">div</span><span class="tpl">`...`</span><span class="op">;</span>
+  <span class="kw">return</span> <span class="op">&lt;</span><span class="tag-name">Box</span><span class="op">&gt;{</span><span class="var">msg</span><span class="op">}&lt;/</span><span class="tag-name">Box</span><span class="op">&gt;;</span>
+<span class="op">};</span></pre>
+              </div>
+              <div class="compare-col">
+                <div class="compare-label good">✅ Do this instead</div>
+                <pre
+                  style="
+                    font-size: 12px;
+                  "><span class="cmt">// defined at module level</span>
+<span class="kw">const</span> <span class="var">Box</span> <span class="op">=</span> <span class="fn">styled</span><span class="op">.</span><span class="tag-name">div</span><span class="tpl">`...`</span><span class="op">;</span>
+
+<span class="kw">const</span> <span class="var">Wrapper</span> <span class="op">=</span> <span class="op">({</span> <span class="var">msg</span> <span class="op">}) =&gt;</span> <span class="op">(</span>
+  <span class="op">&lt;</span><span class="tag-name">Box</span><span class="op">&gt;{</span><span class="var">msg</span><span class="op">}&lt;/</span><span class="tag-name">Box</span><span class="op">&gt;</span>
+<span class="op">);</span></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-num">2</div>
+            <div class="card-title">Naming convention</div>
+            <span class="card-badge badge-tip">Convention</span>
+          </div>
+          <div class="card-body">
+            <p class="prose">
+              Prefix styled components with <strong>Styled</strong> to avoid
+              name collisions with your logic components and to clearly identify
+              them in DevTools.
+            </p>
+            <pre><span class="cmt">// The logic component</span>
+<span class="kw">const</span> <span class="var">Counter</span> <span class="op">=</span> <span class="op">() =&gt;</span> <span class="op">&lt;</span><span class="tag-name">StyledCounter</span><span class="op">&gt;</span>...<span class="op">&lt;/</span><span class="tag-name">StyledCounter</span><span class="op">&gt;;</span>
+
+<span class="cmt">// The styled wrapper — outside the component</span>
+<span class="kw">const</span> <span class="var">StyledCounter</span> <span class="op">=</span> <span class="fn">styled</span><span class="op">.</span><span class="tag-name">div</span><span class="tpl">`
+  display: flex;
+  flex-direction: column;
+`</span><span class="op">;</span></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-num">3</div>
+            <div class="card-title">Migrating from CSS Modules</div>
+            <span class="card-badge badge-pattern">Pattern</span>
+          </div>
+          <div class="card-body">
+            <p class="prose">
+              Coming from CSS Modules? Instead of importing a stylesheet and
+              applying class names, each element becomes its own styled
+              component.
+            </p>
+            <div class="compare">
+              <div class="compare-col">
+                <div class="compare-label" style="color: var(--text-muted)">
+                  CSS Modules
+                </div>
+                <pre
+                  style="
+                    font-size: 11.5px;
+                  "><span class="kw">import</span> <span class="var">styles</span> <span class="kw">from</span> <span class="str">'./Counter.css'</span><span class="op">;</span>
+
+<span class="op">&lt;</span><span class="tag-name">div</span> <span class="prop">className</span><span class="op">={</span><span class="var">styles</span><span class="op">.</span><span class="prop">counter</span><span class="op">}&gt;</span>
+  <span class="op">&lt;</span><span class="tag-name">p</span> <span class="prop">className</span><span class="op">={</span><span class="var">styles</span><span class="op">.</span><span class="prop">paragraph</span><span class="op">}&gt;</span>
+    <span class="op">{</span><span class="var">count</span><span class="op">}</span>
+  <span class="op">&lt;/</span><span class="tag-name">p</span><span class="op">&gt;</span>
+<span class="op">&lt;/</span><span class="tag-name">div</span><span class="op">&gt;</span></pre>
+              </div>
+              <div class="compare-col">
+                <div class="compare-label good">styled-components</div>
+                <pre
+                  style="
+                    font-size: 11.5px;
+                  "><span class="kw">const</span> <span class="var">StyledCounter</span> <span class="op">=</span> <span class="fn">styled</span><span class="op">.</span><span class="tag-name">div</span><span class="tpl">`...`</span><span class="op">;</span>
+<span class="kw">const</span> <span class="var">Paragraph</span> <span class="op">=</span> <span class="fn">styled</span><span class="op">.</span><span class="tag-name">p</span><span class="tpl">`...`</span><span class="op">;</span>
+
+<span class="op">&lt;</span><span class="tag-name">StyledCounter</span><span class="op">&gt;</span>
+  <span class="op">&lt;</span><span class="tag-name">Paragraph</span><span class="op">&gt;</span>
+    <span class="op">{</span><span class="var">count</span><span class="op">}</span>
+  <span class="op">&lt;/</span><span class="tag-name">Paragraph</span><span class="op">&gt;</span>
+<span class="op">&lt;/</span><span class="tag-name">StyledCounter</span><span class="op">&gt;</span></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SECTION: QUIZ ══ -->
+      <div class="section" id="tab-quiz">
+        <h2 class="section-heading">Knowledge Check</h2>
+        <p class="section-desc">
+          Test what you've learned. Select the best answer for each question.
+        </p>
+
+        <div id="quiz-container"></div>
+        <div class="quiz-score" id="quiz-score">
+          <div
+            style="
+              color: var(--text-muted);
+              font-size: 14px;
+              margin-bottom: 8px;
+            ">
+            Your Score
+          </div>
+          <div class="score-num" id="score-display">0/7</div>
+          <div
+            style="color: var(--text-muted); font-size: 13px; margin-top: 8px"
+            id="score-msg"></div>
+          <button class="quiz-reset" onclick="resetQuiz()">Try Again</button>
+        </div>
+      </div>
+
+      <!-- ══ SECTION: CHEATSHEET ══ -->
+      <div class="section" id="tab-cheatsheet">
+        <h2 class="section-heading">Quick Reference Cheatsheet</h2>
+        <p class="section-desc">
+          Every key pattern at a glance. Bookmark this tab for fast lookups
+          while coding.
+        </p>
+
+        <div class="cheat-grid" id="cheatsheet"></div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
